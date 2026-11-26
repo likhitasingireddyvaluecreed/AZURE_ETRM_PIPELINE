@@ -1,0 +1,132 @@
+
+{
+    "name": "PL_Ingest_ETRM",
+    "properties": {
+        "description": "Metadata-driven ingestion of ETRM source files into Bronze",
+        "parameters": {
+            "p_runDate": {
+                "type": "String"
+            }
+        },
+        "activities": [
+            {
+                "name": "Lookup_Config",
+                "type": "Lookup",
+                "dependsOn": [],
+                "typeProperties": {
+                    "source": {
+                        "type": "DelimitedTextSource"
+                    },
+                    "dataset": {
+                        "referenceName": "DS_Config_CSV",
+                        "type": "DatasetReference"
+                    },
+                    "firstRowOnly": false
+                }
+            },
+            {
+                "name": "Filter_Enabled_Config",
+                "type": "Filter",
+                "dependsOn": [
+                    {
+                        "activity": "Lookup_Config",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "typeProperties": {
+                    "items": {
+                        "value": "@activity('Lookup_Config').output.value",
+                        "type": "Expression"
+                    },
+                    "condition": {
+                        "value": "@equals(toLower(string(item().enabled)), 'true')",
+                        "type": "Expression"
+                    }
+                }
+            },
+            {
+                "name": "ForEach_Config",
+                "type": "ForEach",
+                "dependsOn": [
+                    {
+                        "activity": "Filter_Enabled_Config",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "typeProperties": {
+                    "items": {
+                        "value": "@activity('Filter_Enabled_Config').output.value",
+                        "type": "Expression"
+                    },
+                    "isSequential": true,
+                    "activities": [
+                        {
+                            "name": "Copy_Data",
+                            "type": "Copy",
+                            "policy": {
+                                "timeout": "0.12:00:00",
+                                "retry": 2,
+                                "retryIntervalInSeconds": 30
+                            },
+                            "inputs": [
+                                {
+                                    "referenceName": "DS_Source_CSV",
+                                    "type": "DatasetReference",
+                                    "parameters": {
+                                        "folderPath": {
+                                            "value": "@item().source_folder",
+                                            "type": "Expression"
+                                        },
+                                        "fileName": {
+                                            "value": "@item().file_name",
+                                            "type": "Expression"
+                                        }
+                                    }
+                                }
+                            ],
+                            "outputs": [
+                                {
+                                    "referenceName": "DS_Bronze_CSV",
+                                    "type": "DatasetReference",
+                                    "parameters": {
+                                        "folderPath": {
+                                            "value": "@concat(item().target_folder,'/ingestion_date=',pipeline().parameters.p_runDate,'/run_id=',pipeline().RunId)",
+                                            "type": "Expression"
+                                        },
+                                        "fileName": {
+                                            "value": "@item().file_name",
+                                            "type": "Expression"
+                                        }
+                                    }
+                                }
+                            ],
+                            "typeProperties": {
+                                "source": {
+                                    "type": "DelimitedTextSource",
+                                    "storeSettings": {
+                                        "type": "AzureBlobFSReadSettings"
+                                    }
+                                },
+                                "sink": {
+                                    "type": "DelimitedTextSink",
+                                    "storeSettings": {
+                                        "type": "AzureBlobFSWriteSettings"
+                                    },
+                                    "formatSettings": {
+                                        "type": "DelimitedTextWriteSettings",
+                                        "fileExtension": "csv"
+                                    }
+                                }
+                            }
+                        }
+                    ]
+                }
+            }
+        ],
+        "annotations": []
+    }
+}

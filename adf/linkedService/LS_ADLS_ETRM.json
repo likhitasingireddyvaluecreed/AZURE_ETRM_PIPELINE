@@ -1,0 +1,10 @@
+
+{
+    "name": "LS_ADLS_ETRM",
+    "properties": {
+        "type": "AzureBlobFS",
+        "typeProperties": {
+            "url": "https://<storage-account-name>.dfs.core.windows.net"
+        }
+    }
+}

@@ -1,0 +1,17 @@
+
+{
+    "name": "LS_AzureDatabricks_ETRM",
+    "properties": {
+        "type": "AzureDatabricks",
+        "typeProperties": {
+            "domain": "https://<your-databricks-workspace-url>",
+            "accessToken": {
+                "type": "SecureString",
+                "value": "<DATABRICKS-ACCESS-TOKEN>"
+            },
+            "newClusterVersion": "15.4.x-scala2.12",
+            "newClusterNodeType": "<AVAILABLE-NODE-TYPE-IN-YOUR-REGION>",
+            "newClusterNumOfWorker": "1"
+        }
+    }
+}

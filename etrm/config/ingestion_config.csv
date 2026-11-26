@@ -1,0 +1,4 @@
+source_folder,file_name,target_folder,enabled
+source,trades.csv,bronze/trades,true
+source,commodities.csv,bronze/commodities,true
+source,counterparties.csv,bronze/counterparties,true

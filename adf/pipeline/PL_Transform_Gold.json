@@ -1,0 +1,51 @@
+
+{
+    "name": "PL_Transform_Gold",
+    "properties": {
+        "description": "Run PySpark transformations to generate business-ready Gold ETRM datasets from Silver data",
+
+        "parameters": {
+            "p_runDate": {
+                "type": "String"
+            },
+            "p_ingestionRunId": {
+                "type": "String"
+            },
+            "p_storageAccountName": {
+                "type": "String"
+            }
+        },
+
+        "activities": [
+            {
+                "name": "Run_Gold_PySpark",
+                "type": "DatabricksSparkPython",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 1,
+                    "retryIntervalInSeconds": 30
+                },
+                "linkedServiceName": {
+                    "referenceName": "LS_AzureDatabricks_ETRM",
+                    "type": "LinkedServiceReference"
+                },
+                "typeProperties": {
+                    "pythonFile": "dbfs:/FileStore/etrm/scripts/transform_gold.py",
+                    "parameters": [
+                        "--run-date",
+                        "@pipeline().parameters.p_runDate",
+
+                        "--ingestion-run-id",
+                        "@pipeline().parameters.p_ingestionRunId",
+
+                        "--storage-account",
+                        "@pipeline().parameters.p_storageAccountName"
+                    ]
+                }
+            }
+        ],
+
+        "annotations": []
+    }
+}

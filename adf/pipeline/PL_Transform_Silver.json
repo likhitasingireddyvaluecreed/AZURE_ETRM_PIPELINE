@@ -1,0 +1,46 @@
+
+{
+    "name": "PL_Transform_Silver",
+    "properties": {
+        "description": "Run PySpark transformations to validate and clean Bronze ETRM data into Silver",
+        "parameters": {
+            "p_runDate": {
+                "type": "String"
+            },
+            "p_bronzeRunId": {
+                "type": "String"
+            },
+            "p_storageAccountName": {
+                "type": "String"
+            }
+        },
+        "activities": [
+            {
+                "name": "Run_Silver_PySpark",
+                "type": "DatabricksSparkPython",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 1,
+                    "retryIntervalInSeconds": 30
+                },
+                "linkedServiceName": {
+                    "referenceName": "LS_AzureDatabricks_ETRM",
+                    "type": "LinkedServiceReference"
+                },
+                "typeProperties": {
+                    "pythonFile": "dbfs:/FileStore/etrm/scripts/transform_silver.py",
+                    "parameters": [
+                        "--run-date",
+                        "@pipeline().parameters.p_runDate",
+                        "--bronze-run-id",
+                        "@pipeline().parameters.p_bronzeRunId",
+                        "--storage-account",
+                        "@pipeline().parameters.p_storageAccountName"
+                    ]
+                }
+            }
+        ],
+        "annotations": []
+    }
+}
