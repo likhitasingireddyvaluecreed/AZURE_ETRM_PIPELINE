@@ -113,6 +113,9 @@ Mini-ETRM-Data-Pipeline/
 - Git & GitHub
 - JSON
 
+<img width="921" height="545" alt="image" src="https://github.com/user-attachments/assets/ed69abfe-9178-4b0c-ae3b-93f06816e90d" />
+
+
 ## Project Status
 
 The project includes the ADF pipeline definitions and PySpark transformation scripts maintained in GitHub. It is designed to demonstrate the architecture, implementation and orchestration of an Azure-based data engineering workflow.
